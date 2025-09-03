@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración de Operaciones: Una Guía Interactiva</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: He diseñado una SPA temática con una barra de navegación fija para facilitar el acceso a las secciones principales: 'Inicio', 'Conceptos Clave', 'Estrategia', 'Prioridades' y 'Aplicación'. Esta estructura no lineal permite a los estudiantes explorar los temas en cualquier orden, fomentando un aprendizaje autónomo. Las interacciones clave incluyen diagramas con efectos hover para revelar información, tarjetas expandibles para las 10 decisiones estratégicas, y un gráfico de radar dinámico para visualizar el concepto abstracto de los trade-offs entre prioridades competitivas. Se eligió esta estructura para transformar un contenido pasivo en una experiencia de aprendizaje activa y memorable. -->
+    <!-- Visualization & Content Choices: 1. Proceso de Operaciones: Goal=Inform, Viz=Diagrama de flujo HTML/CSS, Interaction=Hover, Justification=Clarifica el flujo fundamental. 2. Entorno Organizacional: Goal=Organize, Viz=Diagramas de círculos concéntricos HTML/CSS, Interaction=Hover, Justification=Representación visual e interactiva del modelo micro/macro. 3. 10 Decisiones Estratégicas: Goal=Organize/Inform, Viz=Grid de tarjetas, Interaction=Click para expandir, Justification=Hace digerible una lista larga y promueve la exploración. 4. Trade-offs de Prioridades: Goal=Compare/Relationships, Viz=Radar Chart (Chart.js), Interaction=Click en botones para actualizar el gráfico, Justification=Visualiza de forma impactante el complejo equilibrio estratégico, siendo el elemento central interactivo de la aplicación. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #3C3C3B;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #C08261;
+            border-bottom-color: #C08261;
+        }
+        .card-decision {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card-decision:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .priority-btn {
+            transition: all 0.3s;
+        }
+        .priority-btn.active {
+            background-color: #C08261;
+            color: #FFFFFF;
+            transform: scale(1.05);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .content-hidden {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .content-visible {
+            display: block;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="scroll-smooth">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <div class="text-xl font-bold text-[#3C3C3B]">
+                    Admin. de Operaciones
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#inicio" class="nav-link pb-1">Inicio</a>
+                    <a href="#conceptos" class="nav-link pb-1">Conceptos Clave</a>
+                    <a href="#estrategia" class="nav-link pb-1">Estrategia</a>
+                    <a href="#prioridades" class="nav-link pb-1">Prioridades</a>
+                    <a href="#aplicacion" class="nav-link pb-1">Aplicación</a>
+                </div>
+                 <div class="md:hidden">
+                    <select id="mobile-nav" class="bg-white border border-gray-300 rounded-md py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-[#C08261] focus:border-transparent">
+                        <option value="#inicio">Inicio</option>
+                        <option value="#conceptos">Conceptos Clave</option>
+                        <option value="#estrategia">Estrategia</option>
+                        <option value="#prioridades">Prioridades</option>
+                        <option value="#aplicacion">Aplicación</option>
+                    </select>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="inicio" class="py-20 md:py-28 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-[#3C3C3B] mb-4">Estrategias en la Administración de Operaciones</h1>
+                <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-8">Una guía interactiva para entender cómo las empresas crean valor y compiten a través de la excelencia operativa.</p>
+                <div class="bg-[#F8F7F4] p-6 rounded-lg shadow-md max-w-2xl mx-auto border border-gray-200">
+                    <h3 class="text-xl font-semibold text-[#C08261] mb-2">🎯 Resultado de Aprendizaje</h3>
+                    <p class="text-gray-700">Al finalizar la exploración de esta guía, serás capaz de resolver un caso sobre la mejora de los procesos de una empresa con presencia internacional, ordenando por relevancia tus ideas.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="conceptos" class="py-20">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">Conceptos Clave de las Operaciones</h2>
+                    <p class="text-lg text-gray-600 mt-2">Los pilares que sostienen toda estrategia operativa.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div class="bg-white p-8 rounded-lg shadow-lg border border-gray-100">
+                        <h3 class="text-2xl font-bold text-[#C08261] mb-4">¿Qué es la Administración de Operaciones?</h3>
+                        <p class="mb-4 text-gray-700">Es el conjunto de actividades que transforman insumos en productos (bienes y servicios), <strong>agregando valor</strong> en el proceso. En esencia, se trata del diseño, la operación y la mejora de los sistemas que crean y entregan los productos primarios de una empresa.</p>
+                        <div class="flex flex-col sm:flex-row items-center justify-around space-y-4 sm:space-y-0 sm:space-x-2 text-center font-semibold">
+                            <div class="p-3 bg-blue-50 rounded-lg">Insumos</div>
+                            <div class="text-2xl text-blue-400 font-mono">&rarr;</div>
+                            <div class="p-3 bg-green-50 rounded-lg">Proceso (Valor Agregado)</div>
+                            <div class="text-2xl text-green-400 font-mono">&rarr;</div>
+                            <div class="p-3 bg-purple-50 rounded-lg">Productos</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-8 rounded-lg shadow-lg border border-gray-100">
+                        <h3 class="text-2xl font-bold text-[#C08261] mb-4">Elementos de un Proceso</h3>
+                         <p class="mb-4 text-gray-700">Todo proceso operativo funciona como un sistema con componentes interconectados. Pasa el cursor sobre cada elemento para conocer su función.</p>
+                        <div class="relative flex items-center justify-center h-48 w-full p-4 rounded-lg bg-gray-50">
+                             <div class="w-24 h-24 rounded-full bg-teal-500 text-white flex items-center justify-center text-center font-bold absolute z-10 group cursor-pointer">Proceso<span class="absolute -top-10 scale-0 group-hover:scale-100 transition-transform w-32 text-center p-2 bg-gray-800 text-white text-xs rounded-md">Transformación que añade valor</span></div>
+                             <div class="absolute top-0 left-10 w-20 h-20 rounded-full bg-blue-400 text-white flex items-center justify-center text-center font-bold group cursor-pointer">Insumos<span class="absolute -top-10 scale-0 group-hover:scale-100 transition-transform w-32 text-center p-2 bg-gray-800 text-white text-xs rounded-md">Recursos necesarios</span></div>
+                             <div class="absolute top-0 right-10 w-20 h-20 rounded-full bg-purple-400 text-white flex items-center justify-center text-center font-bold group cursor-pointer">Productos<span class="absolute -top-10 scale-0 group-hover:scale-100 transition-transform w-32 text-center p-2 bg-gray-800 text-white text-xs rounded-md">Bienes o servicios</span></div>
+                             <div class="absolute bottom-0 w-20 h-20 rounded-full bg-orange-400 text-white flex items-center justify-center text-center font-bold group cursor-pointer">Feedback<span class="absolute -bottom-10 scale-0 group-hover:scale-100 transition-transform w-32 text-center p-2 bg-gray-800 text-white text-xs rounded-md">Información para la mejora</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10 bg-white p-8 rounded-lg shadow-lg border border-gray-100">
+                    <h3 class="text-2xl text-center font-bold text-[#C08261] mb-6">El Entorno Organizacional</h3>
+                    <p class="text-center text-gray-700 max-w-3xl mx-auto mb-8">Ninguna empresa opera en el vacío. Está rodeada de fuerzas internas (microentorno) y externas (macroentorno) que influyen directamente en su estrategia y operaciones.</p>
+                    <div class="relative w-full h-80 flex items-center justify-center">
+                        <div class="absolute w-80 h-80 border-2 border-dashed border-gray-400 rounded-full flex items-center justify-center">
+                            <span class="absolute -top-4 bg-[#F8F7F4] px-2 font-semibold text-gray-500">Macroentorno</span>
+                        </div>
+                        <div class="absolute w-48 h-48 border-2 border-gray-500 rounded-full flex items-center justify-center">
+                             <span class="absolute -top-4 bg-white px-2 font-semibold text-gray-600">Microentorno</span>
+                        </div>
+                        <div class="absolute w-24 h-24 bg-[#3C3C3B] text-white rounded-full flex items-center justify-center font-bold text-center">Empresa</div>
+                        
+                        <div class="absolute transform translate-x-32 translate-y-24 text-center group cursor-pointer font-semibold text-sm">Clientes<span class="absolute -bottom-8 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition-transform w-40 p-2 bg-gray-800 text-white text-xs rounded-md">Quienes compran el producto/servicio</span></div>
+                        <div class="absolute transform -translate-x-32 -translate-y-24 text-center group cursor-pointer font-semibold text-sm">Proveedores<span class="absolute -top-8 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition-transform w-40 p-2 bg-gray-800 text-white text-xs rounded-md">Quienes suministran los insumos</span></div>
+
+                        <div class="absolute transform translate-x-48 text-center group cursor-pointer font-semibold text-sm text-gray-500">Tecnológico<span class="absolute -bottom-8 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition-transform w-40 p-2 bg-gray-800 text-white text-xs rounded-md">Innovaciones que afectan a la industria</span></div>
+                        <div class="absolute transform -translate-x-48 text-center group cursor-pointer font-semibold text-sm text-gray-500">Económico<span class="absolute -top-8 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 transition-transform w-40 p-2 bg-gray-800 text-white text-xs rounded-md">Condiciones económicas generales</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="estrategia" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">Estrategia de Operaciones</h2>
+                    <p class="text-lg text-gray-600 mt-2">Definiendo el camino para competir y ganar en el mercado.</p>
+                </div>
+                <div class="bg-gray-50 p-8 rounded-lg shadow-inner text-center max-w-4xl mx-auto mb-12">
+                    <p class="text-lg text-gray-800 mb-4">La estrategia de operaciones debe estar perfectamente alineada con las demás áreas funcionales para que la empresa avance en una única dirección.</p>
+                    <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-8">
+                        <div class="py-3 px-5 bg-[#C08261] text-white rounded-lg font-semibold shadow-md">Estrategia de Marketing</div>
+                        <div class="text-2xl font-bold text-[#C08261]">&harr;</div>
+                        <div class="py-3 px-5 bg-[#3C3C3B] text-white rounded-lg font-semibold shadow-md">Estrategia de Operaciones</div>
+                        <div class="text-2xl font-bold text-[#C08261]">&harr;</div>
+                        <div class="py-3 px-5 bg-[#C08261] text-white rounded-lg font-semibold shadow-md">Estrategia de Finanzas</div>
+                    </div>
+                </div>
+
+                <h3 class="text-2xl text-center font-bold text-[#C08261] mb-8">Las 10 Decisiones Estratégicas Clave</h3>
+                <p class="text-center text-gray-700 max-w-3xl mx-auto mb-8">La estrategia se materializa a través de decisiones en estas 10 áreas críticas. Haz clic en cada una para ver su descripción.</p>
+                <div id="decisions-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                </div>
+            </div>
+        </section>
+
+        <section id="prioridades" class="py-20">
+            <div class="container mx-auto px-6">
+                 <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">Prioridades Competitivas</h2>
+                    <p class="text-lg text-gray-600 mt-2">Las empresas no pueden ser las mejores en todo. Deben elegir en qué dimensiones competir.</p>
+                </div>
+                <div class="flex flex-col lg:flex-row gap-10 items-center">
+                    <div class="w-full lg:w-2/3">
+                        <div class="chart-container">
+                            <canvas id="prioritiesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="w-full lg:w-1/3">
+                        <p class="text-center lg:text-left mb-4 text-gray-700">Selecciona una prioridad para ver cómo una empresa podría enfocar sus capacidades y cómo esto afecta a otras áreas. Observa en el gráfico cómo el enfoque en una dimensión implica un trade-off en otras.</p>
+                        <div id="priority-buttons" class="flex flex-wrap justify-center lg:justify-start gap-3">
+                        </div>
+                         <div id="priority-info" class="mt-6 bg-white p-6 rounded-lg shadow-md border border-gray-100 min-h-[150px]">
+                            <h4 id="priority-title" class="text-xl font-bold text-[#C08261]"></h4>
+                            <p id="priority-desc" class="text-gray-700 mt-2"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="aplicacion" class="py-20 bg-white">
+            <div class="container mx-auto px-6">
+                 <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold">Aplicación y Reflexión</h2>
+                    <p class="text-lg text-gray-600 mt-2">Llevando la teoría a la práctica.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-10">
+                    <div class="bg-gray-50 p-8 rounded-lg shadow-inner">
+                        <h3 class="text-2xl font-bold text-[#C08261] mb-4">Estrategia Metacognitiva</h3>
+                        <p class="text-gray-700 mb-6">Reflexiona sobre tu aprendizaje con estas preguntas:</p>
+                        <ul class="space-y-4">
+                            <li class="flex items-start"><span class="bg-[#C08261] text-white font-bold rounded-full w-8 h-8 flex items-center justify-center mr-4">1</span><span class="flex-1"><strong>¿Qué aprendimos?</strong> (Conceptos clave sobre estrategia y operaciones)</span></li>
+                            <li class="flex items-start"><span class="bg-[#C08261] text-white font-bold rounded-full w-8 h-8 flex items-center justify-center mr-4">2</span><span class="flex-1"><strong>¿Cómo lo aprendimos?</strong> (A través de la exploración interactiva y visualización de datos)</span></li>
+                            <li class="flex items-start"><span class="bg-[#C08261] text-white font-bold rounded-full w-8 h-8 flex items-center justify-center mr-4">3</span><span class="flex-1"><strong>¿Para qué nos sirve?</strong> (Para analizar empresas y tomar mejores decisiones estratégicas)</span></li>
+                            <li class="flex items-start"><span class="bg-[#C08261] text-white font-bold rounded-full w-8 h-8 flex items-center justify-center mr-4">4</span><span class="flex-1"><strong>¿Con qué competencia se vincula?</strong> (Pensamiento crítico, resolución de problemas complejos)</span></li>
+                        </ul>
+                    </div>
+                     <div class="bg-teal-50 p-8 rounded-lg shadow-lg text-center flex flex-col justify-center items-center">
+                        <h3 class="text-2xl font-bold text-teal-800 mb-4">Actividad Colaborativa</h3>
+                        <p class="text-teal-700 mb-6">Ahora es tu turno de aplicar estos conceptos en un estudio de caso práctico para mejorar los procesos de una empresa internacional.</p>
+                        <button class="bg-teal-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-teal-700 transition-colors">Iniciar Caso Práctico</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#3C3C3B] text-white py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>Universidad Autónoma del Perú</p>
+            <p class="text-sm text-gray-400 mt-1">Pasión por tu futuro</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const decisionsData = [
+        { id: 1, title: 'Diseño de Bienes y Servicios', desc: 'Define qué se va a ofrecer al cliente. Esta decisión impacta en todo el proceso productivo, desde los materiales hasta las habilidades del personal.' },
+        { id: 2, title: 'Gestión de la Calidad', desc: 'Establece los estándares y procesos para asegurar que los productos cumplan o excedan las expectativas del cliente.' },
+        { id: 3, title: 'Diseño de Procesos y Capacidad', desc: 'Determina cómo se producirá el bien o servicio y cuánta producción puede manejar el sistema. Implica tecnología y flujos de trabajo.' },
+        { id: 4, title: 'Estrategia de Localización', desc: 'Decide dónde ubicar las instalaciones. Es crucial por su impacto en costos, logística y acceso a mercados y proveedores.' },
+        { id: 5, title: 'Diseño de la Distribución (Layout)', desc: 'Organiza el espacio físico de las instalaciones para optimizar el flujo de materiales, información y personal.' },
+        { id: 6, title: 'Recursos Humanos y Diseño del Trabajo', desc: 'Define cómo se va a reclutar, capacitar y motivar al personal. El talento es un recurso clave para la operación.' },
+        { id: 7, title: 'Gestión de la Cadena de Suministro', desc: 'Coordina todas las actividades desde los proveedores hasta el cliente final, buscando eficiencia y confiabilidad.' },
+        { id: 8, title: 'Gestión de Inventario', desc: 'Decide cuánto inventario mantener, dónde y cuándo pedir más. Equilibra los costos de mantener stock con el riesgo de desabastecimiento.' },
+        { id: 9, title: 'Programación y Planificación', desc: 'Establece los horarios de producción y asignación de recursos a corto y mediano plazo para cumplir con la demanda.' },
+        { id: 10, title: 'Mantenimiento', desc: 'Asegura la confiabilidad y disponibilidad de la maquinaria y los equipos para evitar interrupciones en la producción.' }
+    ];
+
+    const decisionsGrid = document.getElementById('decisions-grid');
+    decisionsData.forEach(decision => {
+        const card = document.createElement('div');
+        card.className = 'card-decision bg-white rounded-lg shadow-md border border-gray-100 cursor-pointer overflow-hidden';
+        card.innerHTML = `
+            <div class="p-5">
+                <h4 class="font-bold text-lg text-gray-800">${decision.title}</h4>
+            </div>
+            <div class="px-5 pb-5 bg-gray-50 content-hidden">
+                <p class="text-gray-600 text-sm">${decision.desc}</p>
+            </div>
+        `;
+        decisionsGrid.appendChild(card);
+
+        card.addEventListener('click', () => {
+            const content = card.querySelector('.content-hidden');
+            const isVisible = content.classList.contains('content-visible');
+            
+            document.querySelectorAll('#decisions-grid .content-visible').forEach(el => {
+                el.classList.remove('content-visible');
+            });
+            
+            if(!isVisible) {
+                content.classList.add('content-visible');
+            }
+        });
+    });
+
+    const prioritiesData = {
+        calidad: {
+            title: 'Prioridad: Calidad',
+            desc: 'Enfoque en satisfacer y superar las expectativas del cliente. Implica un diseño superior y procesos confiables.',
+            values: [5, 2, 3, 3, 4]
+        },
+        costo: {
+            title: 'Prioridad: Costo',
+            desc: 'Enfoque en la máxima eficiencia para producir al menor costo posible, aumentando el margen de rentabilidad.',
+            values: [3, 5, 4, 2, 1]
+        },
+        tiempo: {
+            title: 'Prioridad: Tiempo',
+            desc: 'Enfoque en la velocidad de entrega y desarrollo. Ser más rápido que la competencia es la ventaja clave.',
+            values: [3, 3, 5, 4, 2]
+        },
+        flexibilidad: {
+            title: 'Prioridad: Flexibilidad',
+            desc: 'Capacidad de adaptarse rápidamente a los cambios del mercado, ofreciendo variedad y personalización.',
+            values: [4, 2, 4, 5, 3]
+        },
+        innovacion: {
+            title: 'Prioridad: Innovación',
+            desc: 'Enfoque en generar productos y servicios nuevos, explorando mercados y tomando la delantera tecnológica.',
+            values: [4, 1, 2, 3, 5]
+        }
+    };
+
+    const priorityButtonsContainer = document.getElementById('priority-buttons');
+    const priorityTitleEl = document.getElementById('priority-title');
+    const priorityDescEl = document.getElementById('priority-desc');
+
+    const priorities = [
+        { id: 'calidad', name: 'Calidad' },
+        { id: 'costo', name: 'Costo' },
+        { id: 'tiempo', name: 'Tiempo' },
+        { id: 'flexibilidad', name: 'Flexibilidad' },
+        { id: 'innovacion', name: 'Innovación' }
+    ];
+    
+    priorities.forEach(p => {
+        const button = document.createElement('button');
+        button.id = `btn-${p.id}`;
+        button.className = 'priority-btn py-2 px-4 bg-white border border-gray-300 rounded-full font-semibold text-gray-700 hover:bg-gray-100';
+        button.textContent = p.name;
+        button.dataset.priority = p.id;
+        priorityButtonsContainer.appendChild(button);
+    });
+
+    const ctx = document.getElementById('prioritiesChart').getContext('2d');
+    const prioritiesChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: ['Calidad', 'Costo', 'Tiempo', 'Flexibilidad', 'Innovación'],
+            datasets: [{
+                label: 'Enfoque Estratégico',
+                data: [3, 3, 3, 3, 3],
+                backgroundColor: 'rgba(192, 130, 97, 0.2)',
+                borderColor: 'rgba(192, 130, 97, 1)',
+                borderWidth: 2,
+                pointBackgroundColor: 'rgba(192, 130, 97, 1)',
+            }]
+        },
+        options: {
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    angleLines: {
+                        display: true
+                    },
+                    suggestedMin: 0,
+                    suggestedMax: 5,
+                    ticks: {
+                        stepSize: 1
+                    },
+                    pointLabels: {
+                        font: {
+                            size: 14,
+                            weight: 'bold'
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    function updatePriorityView(priorityId) {
+        const data = prioritiesData[priorityId];
+        if (!data) return;
+
+        priorityTitleEl.textContent = data.title;
+        priorityDescEl.textContent = data.desc;
+        
+        prioritiesChart.data.datasets[0].data = data.values;
+        prioritiesChart.update();
+        
+        document.querySelectorAll('.priority-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.getElementById(`btn-${priorityId}`).classList.add('active');
+    }
+    
+    priorityButtonsContainer.addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') {
+            const priorityId = e.target.dataset.priority;
+            updatePriorityView(priorityId);
+        }
+    });
+    
+    updatePriorityView('calidad');
+    
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('main section');
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 100) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href').substring(1) === current) {
+                link.classList.add('active');
+            }
+        });
+    });
+
+    const mobileNav = document.getElementById('mobile-nav');
+    mobileNav.addEventListener('change', (e) => {
+        window.location.hash = e.target.value;
+    });
+
+});
+</script>
+</body>
+</html>
+
